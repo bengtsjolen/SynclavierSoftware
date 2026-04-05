@@ -3,8 +3,10 @@
 #ifndef	INTERCHANGE_H
 #define	INTERCHANGE_H
 
+#ifdef __macos__
 #include <CoreServices/CoreServices.h>
 #include <ApplicationServices/ApplicationServices.h>
+#endif
 
 #include "Standard.h"
 #include "XPL.h"
@@ -65,12 +67,12 @@ enum
 // Handy struct for a scsi setting. This struct is stored in the prefs file, so it is difficult to change.
 typedef	struct scsi_settings
 {
-	ulong				bus_id;						// holds bus id menu item index - scsi_bus_options
-	ulong				device_id;					// holds device menu item index - SCSI_ID_MENU_ID - not used any more
-	ulong				scsi_id;					// holds working scsi id of device if on a mac or D24 scsi bus
-	ulong				sim_id;						// used as index to g_indexed_device
+	ulong32				bus_id;						// holds bus id menu item index - scsi_bus_options
+	ulong32				device_id;					// holds device menu item index - SCSI_ID_MENU_ID - not used any more
+	ulong32				scsi_id;					// holds working scsi id of device if on a mac or D24 scsi bus
+	ulong32				sim_id;						// used as index to g_indexed_device
 	char				inq_name[32];				// inq name
-	ulong				disk_type;					// type of disk
+	ulong32				disk_type;					// type of disk
 	xpl_file_alias 		image_file;					// handle to disk image file alias; meaningless except when in memory
 	SyncFSSpec          image_spec;					// file spec for image file
 	char				image_pathname[512];		// full path name for image file; HFS path for 32-bit builds; posix path for 64-bit builds
@@ -108,38 +110,38 @@ typedef	struct interchange_settings
 	SyncFSSpec          export_sysispec;
 	SyncFSSpec          import_fldrspec;
 	
-	ulong				what_to_do;					// what to do menu selection
-	ulong				what_to_import;				// what to import menu selection
+	ulong32				what_to_do;					// what to do menu selection
+	ulong32				what_to_import;				// what to import menu selection
 	char				what_to_import_text [256];	// what to import text
-	ulong				where_to_export;			// where to export device
+	ulong32				where_to_export;			// where to export device
 	char				where_to_export_text[256];	// where to export to text
 	
-	ulong				logging_options;			// options settings
-	ulong				error_options;
-	ulong				filenames_options;
-	ulong				disk_image_options;
-	ulong				subcatalog_options;
+	ulong32				logging_options;			// options settings
+	ulong32				error_options;
+	ulong32				filenames_options;
+	ulong32				disk_image_options;
+	ulong32				subcatalog_options;
 	ushort				soundfile_options;
 	ushort				replacing_options;
 	ushort				coerce_sample_rate;
 	ushort				eject_media;
 	
-	ulong				show_setup;					// saved screen configuration
-	ulong				show_options;
+	ulong32				show_setup;					// saved screen configuration
+	ulong32				show_options;
 	
-	ulong				image_file_size;			// entered size for new image file (megabytes)
+	ulong32				image_file_size;			// entered size for new image file (megabytes)
 
-	ulong				enter_can_activate_copy;	// true if current settings allow operation with <enter>
-	ulong				need_to_save_settings;		// true if user made changes to setup
-	ulong				need_to_export_settings;	// true if user changed settings have not been exported
-	ulong				in_forground;				// true if our application has been activated
-	ulong				export_active;				// true if export modal dialog is the active window (e.g. SIOUX is not)
-	ulong				we_are_working;				// true if busy processing
-	ulong				any_new_setting;			// true if user settings (non-config) have changed this session
-	ulong				SIOUX_window_is_detatched;	// true if user has detatched SIOUX window
-	ulong				have_seen_SIOUX_yet;		// allows us to detect SIOUX window first opening
+	ulong32				enter_can_activate_copy;	// true if current settings allow operation with <enter>
+	ulong32				need_to_save_settings;		// true if user made changes to setup
+	ulong32				need_to_export_settings;	// true if user changed settings have not been exported
+	ulong32				in_forground;				// true if our application has been activated
+	ulong32				export_active;				// true if export modal dialog is the active window (e.g. SIOUX is not)
+	ulong32				we_are_working;				// true if busy processing
+	ulong32				any_new_setting;			// true if user settings (non-config) have changed this session
+	ulong32				SIOUX_window_is_detatched;	// true if user has detatched SIOUX window
+	ulong32				have_seen_SIOUX_yet;		// allows us to detect SIOUX window first opening
 	short				current_scolled_amount;		// amount dialog has been scrolled vertically
-	ulong				selected_text_field;		// currently selected text field
+	ulong32				selected_text_field;		// currently selected text field
 	short				recognize_disks;			// override unrecognized able disk warning
 	short				allow_mac_erase;			// true if enabled to erase macintosh disk
 
@@ -148,39 +150,39 @@ typedef	struct interchange_settings
 // Local struct to save settings for some InterChangeª 1.0 screen items
 typedef	struct saved_settings
 {
-	ulong				what_to_do;					// what to do menu selection
-	ulong				what_to_import;				// what to import menu selection
+	ulong32				what_to_do;					// what to do menu selection
+	ulong32				what_to_import;				// what to import menu selection
 	char				what_to_import_text [256];	// what to import text
-	ulong				where_to_export;			// where to export device
+	ulong32				where_to_export;			// where to export device
 	char				where_to_export_text[256];	// where to export text
 
-	ulong				logging_options;			// options settings
-	ulong				error_options;
-	ulong				filenames_options;
-	ulong				disk_image_options;
-	ulong				subcatalog_options;
+	ulong32				logging_options;			// options settings
+	ulong32				error_options;
+	ulong32				filenames_options;
+	ulong32				disk_image_options;
+	ulong32				subcatalog_options;
 	ushort				soundfile_options;
 	ushort				replacing_options;
 	ushort				coerce_sample_rate;
 	ushort				eject_media;
 
-	ulong				show_setup;					// screen configuration
-	ulong				show_options;
+	ulong32				show_setup;					// screen configuration
+	ulong32				show_options;
 
 }	saved_settings;
 
 // Struct for interpreter settings
 typedef	struct interpreter_settings
 {
-	ulong				cable_setting;				// holds cable length menu item index
-	ulong				bus_setting;				// holds bus_loading_setting
-	ulong				net_visible;				// holds network visible item index
-	ulong				use_mp;						// use MP
+	ulong32				cable_setting;				// holds cable length menu item index
+	ulong32				bus_setting;				// holds bus_loading_setting
+	ulong32				net_visible;				// holds network visible item index
+	ulong32				use_mp;						// use MP
 	uint32_ratio		metronome_calib_data;		// measured calibration data
-	ulong				m512k;						// setting for m512ks to model
-	ulong				dont_warn_on_file_change;	// don't warn after interchange file change
-	ulong				polymem;					// setting for number of poly megs to simulate. Now actual number of MB to simulate 1 - 512
-	ulong				spare[119];
+	ulong32				m512k;						// setting for m512ks to model
+	ulong32				dont_warn_on_file_change;	// don't warn after interchange file change
+	ulong32				polymem;					// setting for number of poly megs to simulate. Now actual number of MB to simulate 1 - 512
+	ulong32				spare[119];
 }	interpreter_settings;
 
 #define		NUM_ORIG_MIDI_PATCHINGS		16
@@ -344,9 +346,9 @@ void 	read_interpreter_setup				(char *prefs_name, interpreter_settings *the_set
 void 	write_interpreter_setup				(char *prefs_name, interpreter_settings *the_settings, interpreter_midi_patching* the_patching);
 
 int     verify_registration					(int which_module);
-ulong	compute_serial_for_module 			(int which_module);
-int     set_registration					(int which_module, ulong key_code);
-ulong	compute_key_for_serial 				(int which_module, ulong serial  );
+ulong32	compute_serial_for_module 			(int which_module);
+int     set_registration					(int which_module, ulong32 key_code);
+ulong32	compute_key_for_serial 				(int which_module, ulong32 serial  );
 
 extern	char *interchange_pref_file_name;			// default file name for interchange 1.0 prefs
 extern	char *interchange2_pref_file_name;			// default file name for interchange 2.0 prefs

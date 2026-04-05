@@ -12,6 +12,10 @@
 
 #include <stdio.h>
 
+
+typedef struct { char path[1024]; } FSSpec;
+
+
 extern	int 	compiler_main   	(int argc,  char *argv[]);
 extern	short	locate_include_file (void* pb,  const char* inclname, char **textH, void **baseH, FSSpec *specH);
 extern	void	release_include_file(void* pb,  void *base) ;

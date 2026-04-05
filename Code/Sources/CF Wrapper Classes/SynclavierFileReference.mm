@@ -6,15 +6,20 @@
 //
 //
 
+#ifdef __macos__
 #include <CoreServices/CoreServices.h>
+#endif
 
 #include "SynclavierFileReference.h"
 #include "CSynclavierMutableArray.h"
 #include "SyncMutex.h"
 #include "XPLRuntime.h"
 
+#ifdef __macos__
 #include <libkern/OSAtomic.h>
+#endif
 #include <sys/stat.h>
+
 
 static long long GetFolderSize(NSURL* nsURL) {
     long long folderSize = 0;

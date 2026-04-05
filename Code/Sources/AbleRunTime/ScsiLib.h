@@ -11,13 +11,19 @@
 #define scsilib_h
 
 // Mac OS
+#ifdef __macos__
 #include <CoreServices/CoreServices.h>
+#endif
 
 // Local
 #include "XPL.h"
 #include "XPLRuntime.h"
 #include "ScsiDefs.h"
+#if defined(__linux__)
+#include "XPLCompilerPosixShim.h"
+#else
 #include "SynclavierFileReference.h"
+#endif
 #include "SyncMutex.h"
 
 
@@ -133,8 +139,13 @@ typedef struct	audio_volume_record
 
 typedef struct scsi_segment                     /* struct for segments      */
 {
+#if defined(__linux__)
+    void *                          fSegURLRef;         // URL to the underlying file (Core Foundation on macOS)
+    void *                          fSegFileRef;        // CSynclavierFileReference on macOS
+#else
     CFURLRef                        fSegURLRef;         // URL to the underlying file
     CSynclavierFileReference*       fSegFileRef;        // CSynclavierFileReference with which to read it
+#endif
     struct SynclavierAudioStash*    fSegStash;          // Points to file data in memory, not on disk. Entire file is in memory.
     
     uint32                          fSegStartOnDevice;  // Block number in able catalog where this file starts
@@ -143,7 +154,11 @@ typedef struct scsi_segment                     /* struct for segments      */
     long long                       fSegMaxBytes;       // Max byte length of file on disk
     boolean                         fSegAllowsCreate;   // File can be created on write
     boolean                         fSegSynthsZeroes;   // File synthesises zeroes if able reads when file does not exist on mac
+#if defined(__linux__)
+    uint32_t                        fSegCreatedType;    // Four-char type / OSType equivalent
+#else
     OSType                          fSegCreatedType;    // File type to use if file is created
+#endif
     char                            fSegAbleName[16];   // Name of file in able catalog (c string; for updating the length)
     fixed                           fSegAbleType;       // Able file type (for updating the length; we could change the type too)
     

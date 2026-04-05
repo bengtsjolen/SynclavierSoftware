@@ -2044,13 +2044,13 @@ void write_interpreter_setup(char *prefs_name, interpreter_settings *the_setting
 
 
 // Random number keys
-static ulong file_id_random_data[32] = {
+static ulong32 file_id_random_data[32] = {
 0x2cfd0719, 0xf29711af, 0x39f76788, 0x157a3fdb, 0x5e388df1, 0xc403121f, 0xc7bd88c6, 0xa01e4dcb,
 0xeaccb19f, 0x9b54cd64, 0xdeb3dcf2, 0xc227595b, 0x5b0ac749, 0x6a79a760, 0x205ff557, 0xbccbeabb,
 0xc2058f69, 0x51980e63, 0x96ec7c6a, 0x51b3e97d, 0xea3ee23f, 0x91dc3cdb, 0x3c9afde1, 0xdf7ccfea,
 0x61c8b76a, 0x85b85239, 0x669c31b7, 0x57c27d58, 0x4df69883, 0xa6b012c5, 0xbb8b5a41, 0xd6a67771};
 
-static ulong module_random_data[MAX_REGISTRATION_ID] = {
+static ulong32 module_random_data[MAX_REGISTRATION_ID] = {
 0x6e778ea8, 0x28a59e67, 0xdd3a454a, 0x23d46a7d, 0x380d9b0b, 0x32936e62, 0x6e3c8004, 0xe511b8c9,
 0x6ea4ca72, 0x3ce2ea56, 0x9aaf4e3e, 0xca3ae8e6, 0x2710f3e8, 0x9d31e3d4, 0xccb8f45d, 0x7adac2ed,
 0x981e3238, 0xc78e4965, 0xb45ee46f, 0x8d23ecf4, 0xa34b2875, 0x4d566037, 0x4afd5e36, 0x4e7cd63e,
@@ -2065,17 +2065,17 @@ static ulong module_random_data[MAX_REGISTRATION_ID] = {
 0x055ada92, 0x80b9e529, 0x20c34a19, 0xb424ac0d, 0xc137e83e, 0x3e594499, 0x3cc5b370, 0x0cdaadac,
 0x3e07cb81, 0xdae4fd2a, 0x372c3f68, 0x3438b9f5};
 
-static ulong serial_random_data[32] = {
+static ulong32 serial_random_data[32] = {
 0x827da815, 0xdee0d24b, 0x94d9497f, 0x8566ec17, 0x0240a6cd, 0x2cfcdd36, 0x94031142, 0x2866af01,
 0x33927c3c, 0x31d270b9, 0xd49f8c66, 0x83a202c5, 0xb4762a2f, 0x893eb3f7, 0x144a9bb9, 0x76f6c0d5,
 0xe75e0c44, 0x21194446, 0xa5b53353, 0x282daf63, 0x6f4d3f86, 0x61822df6, 0xcb7f058b, 0xa90e3390,
 0x738374eb, 0x62b38c31, 0x9eb1411e, 0x3ef072f4, 0x12a13ee9, 0xb8361fb6, 0xa893f228, 0x93acb3b8};
 
 // Compute key number for a serial number
-static	ulong compute_key_number(int serial_number, int module_num)
+static	ulong32 compute_key_number(int serial_number, int module_num)
 {
 	int i;
-	ulong key = 0;
+	ulong32 key = 0;
 		
 	for (i=0; i<32; i++)
 		if (serial_number & (1<<i))
@@ -2089,10 +2089,10 @@ static	ulong compute_key_number(int serial_number, int module_num)
 }
 
 // Compute serial number for this module and this prefs file
-static	ulong compute_serial_number(int file_id, int module_num)
+static	ulong32 compute_serial_number(int file_id, int module_num)
 {
 	int i;
-	ulong serial = 0;
+	ulong32 serial = 0;
 	
 	for (i=0; i<32; i++)
 		if (file_id & (1<<i))
@@ -2308,7 +2308,7 @@ int verify_registration (int which_module)
 			// Record date of first use
 			theData.entries[which_module].is_registered = false;
 			theData.entries[which_module].file_id       = theData.its_file_id;
-			GetDateTime((ulong *) &theData.entries[which_module].date_first_used);
+			GetDateTime((ulong32 *) &theData.entries[which_module].date_first_used);
 					
 			write_registration(&theData);
 		}
@@ -2325,7 +2325,7 @@ int verify_registration (int which_module)
 // compute_serial_for_module:  compute serial number for this module
 // -----------------------------------------------------
 
-ulong compute_serial_for_module (int which_module)
+ulong32 compute_serial_for_module (int which_module)
 {
 	OSErr				err;
 	registration_data	theData;
@@ -2354,7 +2354,7 @@ ulong compute_serial_for_module (int which_module)
 // compute_key_for_serial:  compute key number a module and serial
 // -----------------------------------------------------
 
-ulong compute_key_for_serial (int which_module, ulong serial)
+ulong32 compute_key_for_serial (int which_module, ulong32 serial)
 {
 	return (compute_key_number(serial, which_module));
 }
@@ -2364,13 +2364,13 @@ ulong compute_key_for_serial (int which_module, ulong serial)
 // set_registration:  attempt registration for a module
 // -----------------------------------------------------
 
-int set_registration (int which_module, ulong key_code)
+int set_registration (int which_module, ulong32 key_code)
 {
 	OSErr				err;
 	registration_data	theData;
 
-	ulong	itsSerial = compute_serial_for_module(which_module);
-	ulong	itsKey    = compute_key_number       (itsSerial, which_module);
+	ulong32	itsSerial = compute_serial_for_module(which_module);
+	ulong32	itsKey    = compute_key_number       (itsSerial, which_module);
 	
 	if (which_module < 0 || which_module >= MAX_REGISTRATION_ID)
 		return (-1);

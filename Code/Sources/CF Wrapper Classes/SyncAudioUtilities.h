@@ -11,7 +11,9 @@
 
 // Misc audio utilities for Synclavier
 
+#ifdef __macos__
 #include <libkern/OSAtomic.h>
+#endif
 
 #include "CSynclavierSoundFileHeader.h"
 

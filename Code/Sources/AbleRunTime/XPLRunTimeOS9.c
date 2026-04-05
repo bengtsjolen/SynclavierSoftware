@@ -538,7 +538,7 @@ fixed	able_core(fixed  where)
 
 fixed	host_core(fixed *where)
 {
-	if (((ulong) where) < _ABLE_MEM_WORD_SIZE)
+	if (((ulong32) where) < _ABLE_MEM_WORD_SIZE)
 	{
 		printf("XPL Run Time: bad location passed to host_core (0x%08x)\n", where);
 		exit(-1);
@@ -563,7 +563,7 @@ void	set_able_core(fixed  where, fixed value)
 
 void	set_host_core(fixed *where, fixed value)
 {
-	if (((ulong) where) < _ABLE_MEM_WORD_SIZE)
+	if (((ulong32) where) < _ABLE_MEM_WORD_SIZE)
 	{
 		printf("XPL Run Time: bad location passed to set_host_core (0x%08x)\n", where);
 		exit(-1);
@@ -625,7 +625,7 @@ void	_write_60(fixed address)
 			exit(-1);
 	}
 		
-	ABLE_CONTEXT._able_xmem_addr = ((ulong) (ufixed) address) << 8;
+	ABLE_CONTEXT._able_xmem_addr = ((ulong32) (ufixed) address) << 8;
 }
 
 void	_write_61(fixed address)
@@ -636,7 +636,7 @@ void	_write_61(fixed address)
 			exit(-1);
 	}
 		
-	ABLE_CONTEXT._able_xmem_addr = (ABLE_CONTEXT._able_xmem_addr & 0xFFFFFF00) | ((ulong) (ufixed) (address & 0xFF));
+	ABLE_CONTEXT._able_xmem_addr = (ABLE_CONTEXT._able_xmem_addr & 0xFFFFFF00) | ((ulong32) (ufixed) (address & 0xFF));
 }
 
 fixed	_read_60()
@@ -680,7 +680,7 @@ void	blockset(array where, fixed num, fixed val)
 
 void	blockmove(array source, array dest, fixed length)
 {
-	if (((ulong) source) < ((ulong) dest))					/* moving up		*/
+	if (((ulong32) source) < ((ulong32) dest))					/* moving up		*/
 	{
 		source += (ufixed) length;
 		dest   += (ufixed) length;

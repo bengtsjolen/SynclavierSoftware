@@ -43,10 +43,22 @@ typedef fixed			array  [];	/* xpl array type							*/
 typedef fixed			data   [];	/* xpl data type							*/
 typedef char			cstring[];	/* xpl cstring type (heh, heh!)				*/
 typedef void**			handle;		/* legit handle on host system				*/
-typedef unsigned int	ulong;		/* handy unsigned long  typedef - 32 bits	*/
+typedef unsigned int	ulong32;		/* handy unsigned long  typedef - 32 bits	*/
 typedef unsigned short	ushort;		/* handy unsigned short typedef - 16 bits	*/
 typedef unsigned char	uchar;		/* handy unsigned char  typedef -  8 bits	*/
+#ifndef UInt8
+typedef unsigned char UInt8;
+#endif
 
+#ifndef UInt32
+typedef unsigned int UInt32;
+#endif
+#ifndef SInt32
+typedef int SInt32;
+#endif
+
+void	print(const char *format, ...);
+ 
 #ifndef RATIO_TYPES
     #define	RATIO_TYPES
 
@@ -170,14 +182,14 @@ typedef	struct _able_context					/* define a struct that can hold an entire able
 {
 	fixed 	*_able_memory_;						/* pointer to simulated main able memory				*/
 	fixed	_able_heap_pointer;					/* use for able core heap manager						*/
-	ulong	_able_memory_size_bytes;			/* size of allocated space for able memory				*/
+	ulong32	_able_memory_size_bytes;			/* size of allocated space for able memory				*/
 
 	_mul_div_union	 d4567;						/* holds data for d4567 emulation						*/
 
 	fixed	*d60;								/* points to memory allocated for d60 emulation			*/
-	ulong	_able_xmem_addr;					/* working pointer for extermal memory					*/
+	ulong32	_able_xmem_addr;					/* working pointer for extermal memory					*/
 	fixed	_able_xmem_size;					/* holds size in sectors of allocated d60  memory		*/
-	ulong	_able_xmem_size_bytes;				/* size of allocated space for able external memory		*/
+	ulong32	_able_xmem_size_bytes;				/* size of allocated space for able external memory		*/
 
 	char 	able_cur_dir_name    [256];			/* able current dir										*/
 	char 	able_master_dir_name [256];			/* able master dir										*/
@@ -191,15 +203,15 @@ extern	_able_context   *g_able_context;		/* points to context being used at this
 #define ABLE_D4567      (ABLE_CONTEXT.d4567)	/* can be undef'd for halloween!!!						*/
 
 #define		_write_4(a)		(ABLE_D4567.each.d4   = (         (ushort) (a)))
-#define		_write_5(a)		(ABLE_D4567.both.d4_5 = ((ulong ) (ushort) (a)))
+#define		_write_5(a)		(ABLE_D4567.both.d4_5 = ((ulong32 ) (ushort) (a)))
 
-#define		_write_6(a)		(ABLE_D4567.both.d4_5 = ( ( ((ulong) ABLE_D4567.each.d5)      \
- 												      * ((ulong) (ushort) (a)))           \
- 											        + (  (ulong) ABLE_D4567.each.d4)))
+#define		_write_6(a)		(ABLE_D4567.both.d4_5 = ( ( ((ulong32) ABLE_D4567.each.d5)      \
+ 												      * ((ulong32) (ushort) (a)))           \
+ 											        + (  (ulong32) ABLE_D4567.each.d4)))
 
 #define		_write_7(a)		(ABLE_D4567.both.d4_5 = ( ( (ABLE_D4567.both.d4_5)             \
-                                                      / ((ulong) (ushort) (a)))		       \
-                                                    + ( (ABLE_D4567.both.d4_5 % (ulong) (ushort) (a)) << 16)))
+                                                      / ((ulong32) (ushort) (a)))		       \
+                                                    + ( (ABLE_D4567.both.d4_5 % (ulong32) (ushort) (a)) << 16)))
 
 #define		_read_4			((fixed) ABLE_D4567.each.d4)
 #define		_read_5			((fixed) ABLE_D4567.each.d5)
