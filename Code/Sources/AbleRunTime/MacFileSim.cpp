@@ -10,13 +10,27 @@
 #include    "MacFileSim.h"
 #include    "XPL.h"
 #include    "XPLRuntime.h"
+#if !defined(__linux__)
 #include    "SyncAudioUtilities.h"
+#endif
 #include    "catrtns.h"
 
 // Mac inculdes
 #include 	<string.h>
 #include	<stdlib.h>
 #include	<stdio.h>
+
+#if defined(__linux__)
+#include <unistd.h>
+#include "PosixMacTypes.h"
+#ifndef fsFromStart
+#define fsFromStart 1u
+#endif
+#ifndef kFSNoCacheMask
+#define kFSNoCacheMask 0u
+#endif
+#define CFSwapInt16BigToHost(x) sync_swap16_big_to_host((uint16_t)(x))
+#endif
 
 // Callback for detecting sequence callup
 MacFileSimCallback  mac_file_sim_sequence_file_accessed_proc;
@@ -128,7 +142,8 @@ chip_error_code issue_mac_file_sim_scsi_command  (scsi_device& the_device, scsi_
 			if (the_device.fBlockSize == 0)
 				return (CHIP_BAD_STATUS);
             
-            // Look for segmentized disk
+            // Look for segmentized disk (macOS / InterChange; not used by AbleDiskTool disk images on Linux)
+#if !defined(__linux__)
             if (the_device.fSegManager) {
                 SyncMutexWaiter   waiter(SyncScsiSegmentizerMutex);
                 scsi_segmentizer& izer = *the_device.fSegManager;
@@ -250,6 +265,7 @@ chip_error_code issue_mac_file_sim_scsi_command  (scsi_device& the_device, scsi_
                         SyncPrintf("Missing Segment For Read: %d %d\n", block_address, block_count);
                 }
             }
+#endif
 			
 			// Synchronous
 			#if (!SYNC_USE_ASYNC_IO)
@@ -324,6 +340,7 @@ chip_error_code issue_mac_file_sim_scsi_command  (scsi_device& the_device, scsi_
 				return (CHIP_BAD_STATUS);
 			
             // Look for segmentized disk
+#if !defined(__linux__)
             if (the_device.fSegManager) {
                 SyncMutexWaiter   waiter(SyncScsiSegmentizerMutex);
                 scsi_segmentizer& izer = *the_device.fSegManager;
@@ -434,6 +451,7 @@ chip_error_code issue_mac_file_sim_scsi_command  (scsi_device& the_device, scsi_
                         SyncPrintf("Missing Segment For Write: %d %d\n", block_address, block_count);
                 }
             }
+#endif
 			
 			// Synchronous
 			#if (!SYNC_USE_ASYNC_IO)

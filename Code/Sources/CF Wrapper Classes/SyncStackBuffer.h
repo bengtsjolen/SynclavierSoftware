@@ -3,7 +3,7 @@
 #ifndef SyncStackBuffer_h
 #define SyncStackBuffer_h
 
-#import "CSynclavierTypes.h"
+#include "SynclavierTypes.h"
 
 // Class to provide a stack-based self-releasing buffer
 class SyncStackBuffer {

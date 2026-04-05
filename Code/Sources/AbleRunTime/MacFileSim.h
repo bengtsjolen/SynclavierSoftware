@@ -12,12 +12,19 @@
 
 #include    "ScsiLib.h"
 
+#if defined(__linux__)
+typedef void* MacFileSimURLRef;
+#else
+#include <CoreFoundation/CFURL.h>
+typedef CFURLRef MacFileSimURLRef;
+#endif
+
 // Entry for simulated file access
 chip_error_code issue_mac_file_sim_scsi_command  	(scsi_device& the_device, scsi_command& the_command);
 chip_error_code	initialize_mac_file_sim_scsi_chip	();
 
 // Callback for detecting file access
-typedef	void (*MacFileSimCallback)(void* objref, CFURLRef url, bool didWrite);
+typedef	void (*MacFileSimCallback)(void* objref, MacFileSimURLRef url, bool didWrite);
 
 extern  MacFileSimCallback  mac_file_sim_sequence_file_accessed_proc;
 extern  void*               mac_file_sim_sequence_file_accessed_arg;

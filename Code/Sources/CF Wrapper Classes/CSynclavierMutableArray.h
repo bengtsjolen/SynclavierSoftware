@@ -13,7 +13,12 @@
 // CSynclavierMutableArray is a wrapper class that embodies basic mutable array functionality.
 // It is designed to be easy to port to other platforms.
 
+#if defined(__linux__)
+#include <vector>
+typedef void* SyncBaseArrayRef;
+#else
 typedef struct __CFArray*   SyncBaseArrayRef;
+#endif
 
 class   CSynclavierMutableArray
 {
@@ -34,8 +39,10 @@ public:
     void                Empty   ();
     void                Reserve (SyncUint32 startingCapacity);
     
-    // Type cast to CFArrayRef
+    // Type cast to CFArrayRef (macOS) / opaque (Linux)
+#if !defined(__linux__)
     inline                      operator SyncBaseArrayRef() const   {return array;}
+#endif
     inline  SyncBaseArrayRef    GetArrayRef()                       {return array;}
 
 protected:

@@ -8,12 +8,10 @@
 #ifndef XPL_Runtime_h
 #define XPL_Runtime_h
 
+#include <stdarg.h>
+
 #include "XPL.h"
-#if defined(__linux__)
-#include "XPLCompilerPosixShim.h"
-#else
 #include "SynclavierFileReference.h"
-#endif
 #include "SyncMutex.h"
 
 // Routines provided by the XPL Runtime Environment
@@ -140,7 +138,7 @@ typedef struct	MAC_SCSI_Target						// Struct to identify specific Mac SCSI targ
     xpl_file_ref_num		ref_num;				// ref num if file is opened (image file only)
     int						use_d24;				// nonzero indicates use real hardware
     struct scsi_device*		device_manager;			// pointer to device manager struct
-    struct scsi_settings*	device_setup;			// pointer to InterChange™ setup descriptor
+    struct scsi_settings*	device_setup;			// pointer to InterChangeù setup descriptor
         
 }   MAC_SCSI_Target;
 

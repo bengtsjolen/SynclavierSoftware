@@ -40,38 +40,59 @@
 #include	<stdlib.h>
 #include	<stdio.h>
 #include 	<string.h>
+#if defined(__linux__)
+#include <dirent.h>
+#include <limits.h>
+#include <fcntl.h>
+#include "PosixMacTypes.h"
+#endif
 
 // Able includes
 #include	"Standard.h"
 #include	"XPL.h"
+#include	"SynclavierFileReference.h"
 #include	"XPLRuntime.h"
-#include	"Catrtns.h"
+#include	"catrtns.h"
 
 #include	"ScsiLib.h"
-#include	"Messages.h"
+#include	"messages.h"
 #include	"D24Sim.h"
 
 #include	"Utility.h"
+#if !defined(__linux__)
 #include	"MacSCSIOSx.h"
 #include	"SynclavierPCILib.h"
+#endif
 #include	"samplits.h"
 #include    "SyncMutex.h"
 
-// Interchange
+#if !defined(__linux__)
 #include	"InterChange.h"
+#endif
 #include	"AbleDiskEngine.h"
 #include	"AbleDiskAp.r"
 
-// Soundfile Translator
+#if !defined(__linux__)
 #include 	"CSynclavierSoundFileHeader.h"
 #include 	"SoundfileTranslators.h"
 #include	"SoundDesigner.h"
 #include	"Wave.h"
+#endif
 
 // Wrapper classes
-#include    "SynclavierFileReference.h"
 #include    "CSynclavierMutableArray.h"
+#if !defined(__linux__)
 #include    "SyncCFStringUtilities.h"
+#endif
+
+#if defined(__linux__)
+static const UInt32 kMacAIFF = SYNC_FOUR_CHAR('A', 'I', 'F', 'F');
+static const UInt32 kMacWAVE = SYNC_FOUR_CHAR('W', 'A', 'V', 'E');
+static const UInt32 kMacSd2f = SYNC_FOUR_CHAR('S', 'd', '2', 'f');
+#define AIFFID kMacAIFF
+#define WAVEID kMacWAVE
+#define SD2FileType kMacSd2f
+#endif
 
 #define		MAX_TEXT_SIZE 			(256*1024)
 #define		MAC_OS_FILE_RETURN		(13)
@@ -277,8 +298,6 @@ typedef struct						// handy struct for accessing a mac file
 // Open a file for reading
 static int OpenMacFile(const SyncFSSpec *the_spec, mac_file_info *the_info, const char *error_name)
 {
-	FInfo	info;
-	
 	// Init
     the_info->MacFileRef = nullptr;
 	the_info->MacFileLen = 0;
@@ -456,7 +475,11 @@ static int ExportMacFile(const SyncFSSpec *the_spec, const char *mac_entity_name
 /*    ExportMacFolder                                                       */
 /*--------------------------------------------------------------------------*/
 
+#if defined(__linux__)
+static CSynclavierMutableArray* GetListingPosix(CSynclavierFileReference& dirRef);
+#else
 static CSynclavierMutableArray* GetListing(CFOptionFlags flags, CSynclavierFileReference& dirRef);
+#endif
 static void Scan__SIZE__File(uint32 byte_len, CSynclavierFileReference& our_ref, const char *error_name, uint32 *scanned_size, uint32 *scanned_style);
 static int WriteAbleDisk(uint16 scsi_id, uint16 *buffer, uint32 block_num, uint32 block_len);
 
@@ -485,9 +508,19 @@ static int ExportMacFolder(const SyncFSSpec *the_spec, const char *mac_entity_na
 
     CSynclavierFileReference& expRef = *the_spec->file_ref;
     
+#if defined(__linux__)
+    char dirPath[PATH_MAX];
+    char sizePath[PATH_MAX + 32];
+    if (!expRef.Path(dirPath, sizeof dirPath)) {
+        printf("AbleDiskTool: Could not get path for __SIZE__ lookup\n");
+        return (-1);
+    }
+    snprintf(sizePath, sizeof sizePath, "%s/__SIZE__", dirPath);
+    CSynclavierFileReference sizeFileRef(sizePath);
+#else
     CFURLRef sizeFileURL = expRef.CreateChild(CFSTR("__SIZE__"), false);
-    
     CSynclavierFileReference sizeFileRef(sizeFileURL);
+#endif
     
     // Scan size file
     if (sizeFileRef.Reachable()) {
@@ -568,7 +601,11 @@ static int ExportMacFolder(const SyncFSSpec *the_spec, const char *mac_entity_na
     }
 
     // Get mac OS file listing
+#if defined(__linux__)
+    CSynclavierMutableArray* listing = GetListingPosix(*the_spec->file_ref);
+#else
     CSynclavierMutableArray* listing = GetListing(kCFURLEnumeratorSkipInvisibles, *the_spec->file_ref);
+#endif
     
     if (mac_path_name[strlen(mac_path_name)-1] != '/')            // add colon to path name if none there
          strncat(mac_path_name, "/", sizeof(mac_path_name) - strlen(mac_path_name) - 1);
@@ -576,10 +613,24 @@ static int ExportMacFolder(const SyncFSSpec *the_spec, const char *mac_entity_na
     strncat(able_path_name, ":", sizeof(able_path_name) - strlen(able_path_name) - 1);
 
     for (int i=0; i < listing->Count(); i++) {
-        CFURLRef    childURL = (CFURLRef) listing->ItemAt(i);
         SyncFSSpec  temp_spec;
         char        this_mac_name  [512] = {""};
         char        this_able_name [512] = {""};
+
+#if defined(__linux__)
+        const char* childPath = (const char*)listing->ItemAt(i);
+        const char* baseName = strrchr(childPath, '/');
+        baseName = baseName ? baseName + 1 : childPath;
+        if (strcmp(baseName, "__SIZE__") == 0)
+            continue;
+        {
+            size_t bl = strlen(baseName);
+            if (bl > 6 && strcmp(baseName + bl - 6, ".plist") == 0)
+                continue;
+        }
+        CSynclavierFileReference expRef(childPath);
+#else
+        CFURLRef    childURL = (CFURLRef) listing->ItemAt(i);
 
         // Skip size file
         CFStringRef name = NULL;
@@ -598,6 +649,7 @@ static int ExportMacFolder(const SyncFSSpec *the_spec, const char *mac_entity_na
 
         // Create ref for child entry
         CSynclavierFileReference expRef = CSynclavierFileReference(childURL);
+#endif
         
         expRef.Resolve();
         
@@ -664,6 +716,10 @@ static int ExportMacFolder(const SyncFSSpec *the_spec, const char *mac_entity_na
         SyncFSSpecRelease(&temp_spec);
     }
 
+#if defined(__linux__)
+    for (int j = 0; j < listing->Count(); j++)
+        free((void*)listing->ItemAt(j));
+#endif
     delete listing;
     
 	return (0);
@@ -679,7 +735,9 @@ static int ExportMacFolder(const SyncFSSpec *the_spec, const char *mac_entity_na
 
 ulong32		AbleSimFileSize      = 32*1024*1024;
 char		AbleSimFileName[512] = "*Able Disk Image";
+#if !defined(__linux__)
 CFStringRef AbleSimFileCFString  = NULL;
+#endif
 
 static int CreateAndOpenAbleSimFile()
 {
@@ -709,10 +767,12 @@ static int CreateAndOpenAbleSimFile()
 		return (-1);
 	}
     
+#if defined(__linux__)
+    CSynclavierFileReference* simRef = new CSynclavierFileReference(AbleSimFileName);
+#else
     CSynclavierFileReference* simRef = new CSynclavierFileReference(AbleSimFileCFString);
-    
-    // Ownership is now in the simRef
     AbleSimFileCFString = nullptr;
+#endif
 
 	// Delete prior image file
     if (simRef->Reachable())
@@ -819,10 +879,12 @@ static int OpenAbleSimFile()
 
 	OSErr	FSstatus;
 
+#if defined(__linux__)
+    CSynclavierFileReference* simRef = new CSynclavierFileReference(AbleSimFileName);
+#else
     CSynclavierFileReference* simRef = new CSynclavierFileReference(AbleSimFileCFString);
-    
-    // Ownership is now in the simRef
     AbleSimFileCFString = nullptr;
+#endif
 
     simRef->Resolve();
 
@@ -1093,6 +1155,13 @@ static uint32 ComputeWordLengthOfMacTextFile(uint32 byte_len, CSynclavierFileRef
 
 static uint32 ComputeSoundFileSize(CSynclavierFileReference& our_ref, const char *error_name, uint32 type)
 {
+#if defined(__linux__)
+	(void)our_ref;
+	(void)error_name;
+	(void)type;
+	printf("AbleDiskTool: AIFF/WAVE conversion is not available on Linux; use Synclavier-native extensions (.ssnd, etc.).\n");
+	return (uint32)(-1);
+#else
 	SynclSFHeader		header;
 	AudioDataDescriptor	descriptor;
 
@@ -1114,6 +1183,7 @@ static uint32 ComputeSoundFileSize(CSynclavierFileReference& our_ref, const char
 	uint32 out_words = (header.total_data.sector << 8) + (3*256);
 
 	return (out_words);
+#endif
 }
 
 
@@ -1123,6 +1193,15 @@ static uint32 ComputeSoundFileSize(CSynclavierFileReference& our_ref, const char
 
 static int ExportSoundFileFile(uint16 scsi_id, uint32 block_num, CSynclavierFileReference& our_ref, short res_ref_num, uint32 type)
 {
+#if defined(__linux__)
+	(void)scsi_id;
+	(void)block_num;
+	(void)our_ref;
+	(void)res_ref_num;
+	(void)type;
+	printf("AbleDiskTool: AIFF/WAVE export is not available on Linux.\n");
+	return (-1);
+#else
 	SynclSFHeader		header;
 	AudioDataDescriptor	descriptor;
 	char				*in_buf  = NULL;
@@ -1350,6 +1429,7 @@ static int ExportSoundFileFile(uint16 scsi_id, uint32 block_num, CSynclavierFile
 	out_buf_handle = NULL; out_buf = 0;
 	
 	return (0);
+#endif
 }
 
 
@@ -1475,6 +1555,39 @@ static int ExportAbleTextFile(uint16 scsi_id, uint32 block_num, uint32 byte_len,
 /*    main() for AbleDiskTool                                                    */
 /*--------------------------------------------------------------------------*/
 
+#if defined(__linux__)
+static CSynclavierMutableArray* GetListingPosix(CSynclavierFileReference& dirRef)
+{
+	CSynclavierMutableArray* listing = new CSynclavierMutableArray(100);
+	char dirPath[PATH_MAX];
+	dirRef.Resolve();
+	if (!dirRef.Path(dirPath, sizeof dirPath) || !dirRef.Reachable() || !dirRef.IsDirectory())
+		return listing;
+	DIR* d = opendir(dirPath);
+	if (!d)
+		return listing;
+	struct dirent* ent;
+	while ((ent = readdir(d)) != nullptr) {
+		if (ent->d_name[0] == '.') {
+			if (ent->d_name[1] == 0)
+				continue;
+			if (ent->d_name[1] == '.' && ent->d_name[2] == 0)
+				continue;
+			continue;
+		}
+		size_t pl = strlen(dirPath) + strlen(ent->d_name) + 4;
+		char* full = (char*)malloc(pl);
+		if (!full)
+			continue;
+		snprintf(full, pl, "%s/%s", dirPath, ent->d_name);
+		listing->PushLast(full);
+	}
+	closedir(d);
+	return listing;
+}
+#endif
+
+#if !defined(__linux__)
 static  CSynclavierMutableArray& gListingProperties() {
     static CSynclavierMutableArray* listingArray;
     
@@ -1567,6 +1680,7 @@ static CSynclavierMutableArray* GetListing(CFOptionFlags flags, CSynclavierFileR
     
     return &listing;
 }
+#endif /* !__linux__ */
 
 
 /*--------------------------------------------------------------------------*/
@@ -1690,8 +1804,9 @@ int AbleDiskTool( int argc, const char *argv[])
 			use_sim_file = true;
 			
 			strncpy(AbleSimFileName, argv[argcount+1], sizeof(AbleSimFileName));
-			
+#if !defined(__linux__)
             AbleSimFileCFString = CFStringCreateWithCString(NULL, AbleSimFileName, kCFStringEncodingUTF8);
+#endif
 
 			if (SCSI_id == 99)
 				SCSI_id = 5;
@@ -1711,8 +1826,9 @@ int AbleDiskTool( int argc, const char *argv[])
 			create_new_disk_file = true;
 
 			strncpy(AbleSimFileName, argv[argcount+1], sizeof(AbleSimFileName));
-
+#if !defined(__linux__)
             AbleSimFileCFString = CFStringCreateWithCString(NULL, AbleSimFileName, kCFStringEncodingUTF8);
+#endif
 
             AbleSimFileSize = (ulong32) atol (argv[argcount+2]);
 			
@@ -1879,24 +1995,29 @@ int AbleDiskTool( int argc, const char *argv[])
 	{
         SyncFSSpec  temp_spec;
         
-        // Open the export file
+#if defined(__linux__)
+        CSynclavierFileReference* expRef = new CSynclavierFileReference(export_mac_entity_name);
+#else
         CFStringRef               export_entity = CFStringCreateWithCString(NULL, export_mac_entity_name, kCFStringEncodingUTF8);
         CSynclavierFileReference* expRef        = new CSynclavierFileReference(export_entity);
+#endif
         
         expRef->Resolve();
         
         if (!expRef->Reachable()) {
             printf("AbleDiskTool: Could not get specific information on '%s'\n", export_mac_entity_name);
             SyncFSSpecRelease(&temp_spec);
+            expRef->Release();
             clean_up();
             return (-1);
         }
         
         expRef->CreateFSSpec(&temp_spec);
+        bool exportIsDir = expRef->IsDirectory();
         expRef->Release();
         
 		// If is a file, then export just that one file
-		if (!expRef->IsDirectory())
+		if (!exportIsDir)
 		{		
 			if (ExportMacFile(&temp_spec, export_mac_entity_name,
 			                  export_able_name, export_able_name, 0))

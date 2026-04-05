@@ -19,11 +19,7 @@
 #include "XPL.h"
 #include "XPLRuntime.h"
 #include "ScsiDefs.h"
-#if defined(__linux__)
-#include "XPLCompilerPosixShim.h"
-#else
 #include "SynclavierFileReference.h"
-#endif
 #include "SyncMutex.h"
 
 

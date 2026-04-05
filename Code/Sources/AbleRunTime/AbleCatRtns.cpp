@@ -46,7 +46,12 @@
 
 /* $subtitle Literal Declarations */
 
+#if defined(__linux__)
+#include <unistd.h>
+#include "PosixMacTypes.h"
+#else
 #include    <CoreServices/CoreServices.h>
+#endif
 
 #include	"XPL.h"
 #include    "XPLRuntime.h"

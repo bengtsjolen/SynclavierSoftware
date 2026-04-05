@@ -36,30 +36,35 @@ tool ()
 # Delete old object files
 # ------------------------------------------
 
-rm -f "${DestFolder3}${the_wo_img}"
+if [ 0 == 1 ]; then
+    # stay safe and dont delete for now!!!
+    
+    
+    rm -f "${DestFolder3}${the_wo_img}"
 
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/tmp"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/-XPL/LIBS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/DIAGBINS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/LOD"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/LOD/LODLIBS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/MPLT/RELOC"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNLIBS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNLITS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRLIBS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/03-PRIM"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/04-SEQ"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/05-BUTT"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/09-GUIT"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/10-INT"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNTLIBS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNMAINS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/UTILCAT/LIBS"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/W0"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/W0 MPLT Files"
-"${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/W0 XPL Files"
-"${PROJECT_DIR}/DoDeleteBASH" "${DestFolder3}"
-
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/tmp"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/-XPL/LIBS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/DIAGBINS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/LOD"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/LOD/LODLIBS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/MPLT/RELOC"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNLIBS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNLITS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRLIBS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/03-PRIM"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/04-SEQ"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/05-BUTT"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/09-GUIT"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNRSOU/10-INT"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNTLIBS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/SYNMAINS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/UTILCAT/LIBS"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/W0"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/W0 MPLT Files"
+    "${PROJECT_DIR}/DoDeleteBASH" "${XPLFolder}/W0 XPL Files"
+    "${PROJECT_DIR}/DoDeleteBASH" "${DestFolder3}"
+fi
+    
 #Done for clean
 if [ "${ACTION}" = "clean" ]; then
    echo "Sync3 Clean Complete"
