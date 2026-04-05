@@ -33,7 +33,7 @@ fi
 
 echo "---  BEGINNING SYSGEN ---"
 
-source synmains/comall
+source SYNMAINS/COMALL
 
 echo ""
 echo "---  FULL SYSGEN COMPLETED ---"

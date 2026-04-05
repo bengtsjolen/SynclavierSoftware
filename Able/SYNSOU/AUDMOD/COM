@@ -3,19 +3,19 @@
 #  03/16/89 - SJS - Added comopt
 #  06/03/88 - MWH - Author
 #
-source synsou/audmod/comcue
-source synsou/audmod/comcuem
-source synsou/audmod/comdtd
-source synsou/audmod/comglob
-source synsou/audmod/comicon
-source synsou/audmod/commain
-source synsou/audmod/commot
-source synsou/audmod/comnote
-source synsou/audmod/comopt
-source synsou/audmod/compmen
-source synsou/audmod/compmgr
-source synsou/audmod/comrec
-source synsou/audmod/comrout
-source synsou/audmod/comseq
-source synsou/audmod/comstor
-source synsou/audmod/comsync
+source SYNSOU/AUDMOD/COMCUE
+source SYNSOU/AUDMOD/COMCUEM
+source SYNSOU/AUDMOD/COMDTD
+source SYNSOU/AUDMOD/COMGLOB
+source SYNSOU/AUDMOD/COMICON
+source SYNSOU/AUDMOD/COMMAIN
+source SYNSOU/AUDMOD/COMMOT
+source SYNSOU/AUDMOD/COMNOTE
+source SYNSOU/AUDMOD/COMOPT
+source SYNSOU/AUDMOD/COMPMEN
+source SYNSOU/AUDMOD/COMPMGR
+source SYNSOU/AUDMOD/COMREC
+source SYNSOU/AUDMOD/COMROUT
+source SYNSOU/AUDMOD/COMSEQ
+source SYNSOU/AUDMOD/COMSTOR
+source SYNSOU/AUDMOD/COMSYNC
