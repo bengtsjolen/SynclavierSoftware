@@ -464,7 +464,7 @@ void	free_big_memory(handle it)
     delete (it);
 }
 
-ulong	host_milliseconds()
+ulong32	host_milliseconds()
 {
 	return (TickCount() * 17);
 }
@@ -789,7 +789,7 @@ void	set_host_core(fixed *where, fixed value)
 /* Model ABLE external memory													*/
 /*------------------------------------------------------------------------------*/
 
-static	fixed	set_up_able_xmem(ulong ext_mem_size_sectors)
+static	fixed	set_up_able_xmem(ulong32 ext_mem_size_sectors)
 {
 	if (!g_able_context)
 		return(-1);
@@ -860,7 +860,7 @@ void	_write_60(fixed address)
 			exit(-1);
 	}
 		
-	ABLE_CONTEXT._able_xmem_addr = ((ulong) (ufixed) address) << 8;
+	ABLE_CONTEXT._able_xmem_addr = ((ulong32) (ufixed) address) << 8;
 }
 
 void	_write_61(fixed address)
@@ -871,7 +871,7 @@ void	_write_61(fixed address)
 			exit(-1);
 	}
 		
-	ABLE_CONTEXT._able_xmem_addr = (ABLE_CONTEXT._able_xmem_addr & 0xFFFFFF00) | ((ulong) (ufixed) (address & 0xFF));
+	ABLE_CONTEXT._able_xmem_addr = (ABLE_CONTEXT._able_xmem_addr & 0xFFFFFF00) | ((ulong32) (ufixed) (address & 0xFF));
 }
 
 void	_write_62(fixed data)
@@ -1027,7 +1027,7 @@ void	set_run_time_situation(int it)
 	global_XPL_context->able_style = it;
 }
 
-fixed	initialize_run_time_environment(ulong ext_mem_size_sectors)
+fixed	initialize_run_time_environment(ulong32 ext_mem_size_sectors)
 {
 	// Get "static" memory first time through
 	if (!g_scsi_device_data_base)

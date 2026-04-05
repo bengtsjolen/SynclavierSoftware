@@ -7,13 +7,21 @@
 #define __SynclavierTypes__
 
 #ifndef COMPILE_FOR_MAC
-    #if defined(_WIN32)
+#if defined(_WIN32)
         #define COMPILE_FOR_MAC 0
         #define COMPILE_FOR_WIN 1
-    #else
+        #define COMPILE_FOR_POSIX 0
+#else
+#if defined(__linux__)
+        #define COMPILE_FOR_MAC 0
+        #define COMPILE_FOR_WIN 0
+        #define COMPILE_FOR_POSIX 1
+#else
         #define COMPILE_FOR_MAC 1
         #define COMPILE_FOR_WIN 0
-    #endif
+        #define COMPILE_FOR_POSIX 0
+#endif
+#endif
 #endif
 
 #if COMPILE_FOR_MAC
@@ -44,6 +52,27 @@
 #endif
 
 #if COMPILE_FOR_WIN
+    typedef bool                SyncBool;
+
+    typedef unsigned char       SyncUint8;
+    typedef unsigned short      SyncUint16;
+    typedef unsigned int        SyncUint32;
+    typedef unsigned long long  SyncUint64;
+
+    typedef char                SyncSint8;
+    typedef short               SyncSint16;
+    typedef int                 SyncSint32;
+    typedef long long           SyncSint64;
+
+    typedef double              SyncTimeInterval;
+
+	typedef wchar_t             SyncUnichar;
+	typedef struct unknown*     SyncUIObjectRef;
+#endif
+
+#if COMPILE_FOR_POSIX
+    typedef bool                Boolean;
+
     typedef bool                SyncBool;
 
     typedef unsigned char       SyncUint8;

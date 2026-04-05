@@ -9,7 +9,11 @@
 #define XPL_Runtime_h
 
 #include "XPL.h"
+#if defined(__linux__)
+#include "XPLCompilerPosixShim.h"
+#else
 #include "SynclavierFileReference.h"
+#endif
 #include "SyncMutex.h"
 
 // Routines provided by the XPL Runtime Environment
@@ -31,7 +35,11 @@
 /*	provide the capabilities of the XPL Run Time Package						*/
 /*	functions																	*/
 
-extern	void			print        (const char __restrict *format, ...) __printflike(1, 2);       // Print output with %a support
+#ifndef __printflike
+#define __printflike(n,m) __attribute__((format(printf, n, m)))
+#endif
+
+extern	void			print        (const char  *__restrict format, ...) __printflike(1, 2);       // Print output with %a support
 extern	void			(*printChar) (char c);                                                      // Alternative character output
 extern  void            (*XPLPrinter)(const char *format, va_list);                                 // Alternate intercept routine
 
@@ -59,7 +67,7 @@ extern  fixed			_read_63  ();
 
 extern	void			set_run_time_situation(int it);		/* set XPL_RUN_TIME_USE_BIG_MEMORY or XPL_RUN_TIME_USE_KERNEL_MEMORY */
 
-extern	fixed			initialize_run_time_environment (ulong ext_mem_size_sectors);
+extern	fixed			initialize_run_time_environment (ulong32 ext_mem_size_sectors);
 extern	void			cleanup_run_time_environment();
 
 extern	fixed			_allocate_able_heap (fixed n);
@@ -68,7 +76,7 @@ extern	void * 			open_able_file            (char *file_name);
 extern	void *			open_able_file_for_output (char *file_name, int type, int creator);
 
 extern  void            (*host_yielder)          ();        /* builds using async IO call this thread yielder   */
-extern  ulong			host_milliseconds        ();		/* millisecond timer								*/
+extern  ulong32			host_milliseconds        ();		/* millisecond timer								*/
 extern	void			run_host_environment     ();		/* run host											*/
 extern	void			run_host_environment_250 ();		/* run host every 250 msecs							*/
 

@@ -666,7 +666,7 @@ int verify_registration (int which_module)
 // compute_serial_for_module:  compute serial number for this module
 // -----------------------------------------------------
 
-ulong compute_serial_for_module (int which_module)
+ulong32 compute_serial_for_module (int which_module)
 {
 	return (0);
 }
@@ -676,7 +676,7 @@ ulong compute_serial_for_module (int which_module)
 // compute_key_for_serial:  compute key number a module and serial
 // -----------------------------------------------------
 
-ulong compute_key_for_serial (int which_module, ulong serial)
+ulong32 compute_key_for_serial (int which_module, ulong32 serial)
 {
     return (0);
 }
@@ -686,7 +686,7 @@ ulong compute_key_for_serial (int which_module, ulong serial)
 // set_registration:  attempt registration for a module
 // -----------------------------------------------------
 
-int set_registration (int which_module, ulong key_code)
+int set_registration (int which_module, ulong32 key_code)
 {
 	OSErr				err = noErr;
 	

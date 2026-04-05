@@ -3890,7 +3890,9 @@ static	void	stmt()
 						strncpy (the_name, cnam, 256);			/* get able format catalog we entered			*/
 						
 						if (cnam[strlen(cnam)-1] != ':')		/* if catalog name does not end in ":"			*/
-							strncat (the_name, ":", 256);		/* append colon									*/						
+                                                        snprintf(the_name, sizeof the_name, "%s", ":");
+                                                
+                                                //strncat (the_name, ":", 256);		/* append colon									*/						
 
 						strncat (the_name, new_name, 256);		/* and add new name to it						*/
 					}

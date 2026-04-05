@@ -48,6 +48,11 @@
 #include 	<stdlib.h>
 #include 	<stdio.h>
 
+#if !defined(__APPLE__)
+#include <stdint.h>
+#define CFSwapInt16BigToHost(x) (__builtin_bswap16((uint16_t)(x)))
+#endif
+
 #include	"XPLCompiler.h"
 #include	"XPLRuntime.h"
 

@@ -1334,7 +1334,7 @@ static int ExportDiskImageToDrive(const FSSpec *the_spec, mac_file_info *the_inf
 /* Open or Create a file on the current volume called  "*Able Disk Image"	*/
 /* for simulating an Able disk on the host system							*/
 
-ulong		AbleSimFileSize      = 32*1024*1024;
+ulong32		AbleSimFileSize      = 32*1024*1024;
 char		AbleSimFileName[512] = "*Able Disk Image";
 CFStringRef AbleSimFileCFString  = NULL;
 
@@ -1342,15 +1342,15 @@ static int CreateAndOpenAbleSimFile(short VRefNum)
 {
 	OSErr		FSstatus;
 	FSSpec  	temp_spec;
-	ulong		file_size;
-	ulong		count;
-	ulong		position;
-	ulong		length;
+	ulong32		file_size;
+	ulong32		count;
+	ulong32		position;
+	ulong32		length;
 	char		pas_name[512];
 	uint16		*in_buf = NULL;
 	handle		in_buf_handle = NULL;
-	ulong		progress;
-	ulong		interval;
+	ulong32		progress;
+	ulong32		interval;
 	
 	strncpy(pas_name, AbleSimFileName, sizeof(pas_name));
 	c2pstr(pas_name);
@@ -1586,15 +1586,15 @@ static int CreateAndOpenLogFile(short VRefNum)
 {
 	OSErr		FSstatus;
 	FSSpec  	temp_spec;
-	ulong		file_size;
-	ulong		count;
-	ulong		position;
-	ulong		length;
+	ulong32		file_size;
+	ulong32		count;
+	ulong32		position;
+	ulong32		length;
 	char		pas_name[512];
 	uint16		*in_buf = NULL;
 	handle		in_buf_handle = NULL;
-	ulong		progress;
-	ulong		interval;
+	ulong32		progress;
+	ulong32		interval;
 	
 	strncpy(pas_name, log_file_name, sizeof(pas_name));
 	c2pstr(pas_name);
@@ -4359,7 +4359,7 @@ int AbleDiskTool( int argc, const char *argv[])
 
             AbleSimFileCFString = CFStringCreateWithCString(NULL, AbleSimFileName, kCFStringEncodingUTF8);
 
-            AbleSimFileSize = (ulong) atol (argv[argcount+2]);
+            AbleSimFileSize = (ulong32) atol (argv[argcount+2]);
 			
 			TweakMacFileName(AbleSimFileName, VolName);
 

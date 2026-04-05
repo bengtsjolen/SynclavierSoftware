@@ -9,9 +9,16 @@
 #ifndef __Synclavier___SyncMutex__
 #define __Synclavier___SyncMutex__
 
+#include <functional>
+#ifdef __macos__
+#include <dispatch/dispatch.h>
+#else
+#include <mutex>
+#endif
+
 // • SyncMutex
 
-// SyncMutex is a C++ wrapper around a dispatch_semaphore
+// SyncMutex is a C++ wrapper around a dispatch_semaphore (macOS) or std::recursive_mutex (POSIX).
 
 class SyncMutex {
     friend class SyncMutexWaiter;
@@ -30,8 +37,12 @@ public:
     static  void    InitAll();
 
 private:
+#ifdef __macos__  
     dispatch_semaphore_t mutex;
     dispatch_queue_t     owner;
+#else
+    std::recursive_mutex mutex;
+#endif
     int                  count;
 };
 
@@ -49,7 +60,11 @@ public:
 
 // SyncScrubber is a handy stack-based constructor/destructor that executes a code block when a procedure returns
 
+#ifdef __macos__
 typedef void (^SyncScrubberBlock)();
+#else
+typedef std::function<void()> SyncScrubberBlock;
+#endif
 
 class SyncScrubber{
 public:
