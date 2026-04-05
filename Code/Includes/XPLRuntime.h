@@ -11,7 +11,11 @@
 #include <stdarg.h>
 
 #include "XPL.h"
+#if defined(__linux__)
+#include "XPLCompilerPosixShim.h"
+#else
 #include "SynclavierFileReference.h"
+#endif
 #include "SyncMutex.h"
 
 // Routines provided by the XPL Runtime Environment
