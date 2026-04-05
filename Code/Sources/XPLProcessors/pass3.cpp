@@ -53,6 +53,14 @@
 #define CFSwapInt16BigToHost(x) (__builtin_bswap16((uint16_t)(x)))
 #endif
 
+/* GCC on Linux often does not define __LITTLE_ENDIAN__; use __BYTE_ORDER__ (and readovr-style checks). */
+#if (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) \
+	|| (defined(__LITTLE_ENDIAN__) && __LITTLE_ENDIAN__)
+#define XPL_PASS3_HOST_LITTLE_ENDIAN 1
+#else
+#define XPL_PASS3_HOST_LITTLE_ENDIAN 0
+#endif
+
 #include	"XPLCompiler.h"
 #include	"XPLRuntime.h"
 
@@ -344,8 +352,8 @@ static	void	objforce()						/* used to force object buffer					*/
 	if (!out_file)
 		er_ftl ((char *) "Missing output file");			/* abort										*/
 	
-	// Convert in place
-	#if __LITTLE_ENDIAN__
+	// Convert in place (Able .srel / object words are big-endian on disk; same as macOS with __LITTLE_ENDIAN__.)
+	#if XPL_PASS3_HOST_LITTLE_ENDIAN
 	{
 		ufixed * dataPtr = (ufixed *) inter_file;
 		long   i = objectfile_out_pointer;
@@ -358,7 +366,7 @@ static	void	objforce()						/* used to force object buffer					*/
 	fwrite ((void *) inter_file, 2, objectfile_out_pointer, out_file);
 
 	// Convert back in place, although I doubt the data is looked at...
-	#if __LITTLE_ENDIAN__
+	#if XPL_PASS3_HOST_LITTLE_ENDIAN
 	{
 		ufixed * dataPtr = (ufixed *) inter_file;
 		long   i = objectfile_out_pointer;
@@ -430,20 +438,19 @@ static	fixed	readovr()						/* read the next word from the overlay file		*/
 {
 	if (!ovr_file)
 		er_ftl ((char *) "Missing data file (readovr)");
-	
-	#if __LITTLE_ENDIAN__
-	{
-		return ((shl((unsigned char) getc(ovr_file), 8))
-		|       ((fixed) (unsigned char) getc(ovr_file)));
-	}
-	#endif
 
-	#if __BIG_ENDIAN__
-	{
-		return (((fixed) (unsigned char) getc(ovr_file))
-		|       (shl((unsigned char) getc(ovr_file), 8)));
-	}
-	#endif
+	/* Use __BYTE_ORDER__ (GCC/Clang); __LITTLE_ENDIAN__ is not always defined on Linux. */
+#if (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) \
+	|| (defined(__LITTLE_ENDIAN__) && __LITTLE_ENDIAN__)
+	return ((shl((unsigned char) getc(ovr_file), 8))
+	|       ((fixed) (unsigned char) getc(ovr_file)));
+#elif defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+	return (((fixed) (unsigned char) getc(ovr_file))
+	|       (shl((unsigned char) getc(ovr_file), 8)));
+#else
+	return ((shl((unsigned char) getc(ovr_file), 8))
+	|       ((fixed) (unsigned char) getc(ovr_file)));
+#endif
 }
 	
 static	void	resetovr()						/* reset the overlay file to the beginning (position zero)	*/
@@ -589,7 +596,7 @@ static	void	init_rtp()						/* read the rtp into memory						*/
 
 	length = fread  ((void *) rfbuf, 2, rfbufl, rtp_file);
 	
-	#if __LITTLE_ENDIAN__
+	#if XPL_PASS3_HOST_LITTLE_ENDIAN
 	{
 		ufixed * dataPtr = (ufixed *) rfbuf;
 		long   i = length;
@@ -2282,11 +2289,9 @@ static	void	resolve(						/* collect library data and try to resolve references	
 
 	if (mainflag & 1) {							/* for MAIN										*/
 	
-		#if __LITTLE_ENDIAN__
+		#if XPL_PASS3_HOST_LITTLE_ENDIAN
 			add_lib ((fixed *) "\4" "\0" "MAIN");	/* add in the name of the main program			*/
-		#endif
-		
-		#if __BIG_ENDIAN__
+		#else
 			add_lib ((fixed *) "\0" "\4" "AMNI");	/* add in the name of the main program			*/
 		#endif
 
