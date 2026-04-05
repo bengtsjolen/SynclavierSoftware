@@ -1,1 +1,2 @@
-insert ':mplt:ps_lits';library ':mplt:pspack.';
+insert ':mplt:ps_lits';
+library ':mplt:pspack.';

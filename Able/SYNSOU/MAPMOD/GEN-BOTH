@@ -1,1 +1,2 @@
-do :synsou:mapmod:comdo :synsou:mapmod:bld
+do :synsou:mapmod:com
+do :synsou:mapmod:bld

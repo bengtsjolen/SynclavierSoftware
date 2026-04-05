@@ -1,1 +1,10 @@
-/* WELCDCL   $TITLE  Welcome screen module   Modified:   02/14/87 - cj  - created this file   */dcl WELCOME.SCREEN procedure (fixed) external;library ':syntlibs:welclib';
+/* WELCDCL   $TITLE  Welcome screen module
+
+   Modified:
+   02/14/87 - cj  - created this file
+   
+*/
+
+dcl WELCOME.SCREEN procedure (fixed) external;
+
+library ':syntlibs:welclib';

@@ -1,1 +1,6 @@
-/* Insert all necessary Operating System literals */insert ':-xpl:asciidef';insert ':-xpl:termutil';insert ':-xpl:plotlib';insert ':-xpl:syslits';
+/* Insert all necessary Operating System literals */
+
+insert ':-xpl:asciidef';
+insert ':-xpl:termutil';
+insert ':-xpl:plotlib';
+insert ':-xpl:syslits';

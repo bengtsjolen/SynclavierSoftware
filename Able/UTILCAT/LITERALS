@@ -1,1 +1,1 @@
-dcl min.buf.secs lit '24'; /* 24 sector buffer to hold format track */
+dcl min.buf.secs lit '24'; /* 24 sector buffer to hold format track */

@@ -1,1 +1,5 @@
-/* Catalog routines (swapping) */library ':-xpl:libs:catswap';insert ':-xpl:syslits'; /* get system literals */insert ':-xpl:catrout';
+/* Catalog routines (swapping) */
+
+library ':-xpl:libs:catswap';
+insert ':-xpl:syslits'; /* get system literals */
+insert ':-xpl:catrout';

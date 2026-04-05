@@ -1,1 +1,5 @@
-/* Optical formatting insert file */library ':utilcat:libs:optform';dcl format_optical_media proc(fixed) returns (fixed) external; /* format 5-inch optical media */
+/* Optical formatting insert file */
+
+library ':utilcat:libs:optform';
+
+dcl format_optical_media proc(fixed) returns (fixed) external; /* format 5-inch optical media */

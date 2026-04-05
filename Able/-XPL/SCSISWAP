@@ -1,1 +1,4 @@
-/* SCSI device drivers (swapping): */library ':-xpl:libs:scsiswap';insert ':-xpl:scsirout';
+/* SCSI device drivers (swapping): */
+
+library ':-xpl:libs:scsiswap';
+insert ':-xpl:scsirout';

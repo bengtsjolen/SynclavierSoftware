@@ -1,1 +1,7 @@
-// ShutDownUtilities.h#ifndef	__SHUTDOWNUTILITIES__extern	OSErr	RestartSafely();#endif
+// ShutDownUtilities.h
+
+#ifndef	__SHUTDOWNUTILITIES__
+
+extern	OSErr	RestartSafely();
+
+#endif

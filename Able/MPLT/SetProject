@@ -1,1 +1,3 @@
-#Set project for Music Printing#Set -e project "{ABLEFLDR}:mplt:main"
+#Set project for Music Printing
+#
+Set -e project "{ABLEFLDR}:mplt:main"

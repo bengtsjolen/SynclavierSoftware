@@ -1,1 +1,5 @@
-/* APMENLIT  $TITLE  Literals useful when using the Big Time Display */dcl bt#smpte lit '0';dcl bt#seq   lit '1';dcl bt#dtd   lit '2';
+/* APMENLIT  $TITLE  Literals useful when using the Big Time Display */
+
+dcl bt#smpte lit '0';
+dcl bt#seq   lit '1';
+dcl bt#dtd   lit '2';

@@ -1,1 +1,4 @@
-serverdict begin 0 exitserverstatusdict begin25 38400 0 setsccbatchend
+serverdict begin 0 exitserver
+statusdict begin
+25 38400 0 setsccbatch
+end

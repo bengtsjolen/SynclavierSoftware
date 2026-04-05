@@ -1,1 +1,5 @@
-/* TIMBLITS - Numeric Timbre Frame Display Literals  */dcl tf.part.num      lit '35'; /* y location of partial timbre number in timbre frame display */dcl start.tf.tim.nam lit '40'; /* y location of timbre name in timbre frame display */
+/* TIMBLITS - Numeric Timbre Frame Display Literals  */
+
+dcl tf.part.num      lit '35'; /* y location of partial timbre number in timbre frame display */
+dcl start.tf.tim.nam lit '40'; /* y location of timbre name in timbre frame display */
+

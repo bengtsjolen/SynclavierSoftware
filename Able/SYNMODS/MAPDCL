@@ -1,1 +1,5 @@
-/* MAPDCL -- KEYBOARD MAPPING SCREEN  */DCL KEYBOARD.MAPPING.SCREEN proc (fixed) external;library ':syntlibs:maplib';
+/* MAPDCL -- KEYBOARD MAPPING SCREEN  */
+
+DCL KEYBOARD.MAPPING.SCREEN proc (fixed) external;
+
+library ':syntlibs:maplib';

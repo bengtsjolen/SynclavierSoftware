@@ -1,1 +1,5 @@
-/* ARCH1DCL  $TITLE  Insert File for Laser Disk Archive Screen Driver */dcl LaserDisk.Archive.Screen.Driver proc (fixed) external;library ':syntlibs:arch1lib';  /* compiled module */
+/* ARCH1DCL  $TITLE  Insert File for Laser Disk Archive Screen Driver */
+
+dcl LaserDisk.Archive.Screen.Driver proc (fixed) external;
+
+library ':syntlibs:arch1lib';  /* compiled module */

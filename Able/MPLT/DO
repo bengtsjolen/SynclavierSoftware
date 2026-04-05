@@ -1,1 +1,3 @@
-old hardsorc;com;rep :reloc:hardrtnsold plotsorc;com;rep :reloc:plotrtnsold     main;com;rep :.splt-7
+old hardsorc;com;rep :reloc:hardrtns
+old plotsorc;com;rep :reloc:plotrtns
+old     main;com;rep :.splt-7

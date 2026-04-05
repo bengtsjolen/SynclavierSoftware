@@ -1,1 +1,7 @@
-dcl x fixed;x = 5;x = x - 2;print 'shift ', x;print octal(rot("177400", x));print octal(shl("177400", x));print octal(shr("177400", x));
+dcl x fixed;
+x = 5;
+x = x - 2;
+print 'shift ', x;
+print octal(rot("177400", x));
+print octal(shl("177400", x));
+print octal(shr("177400", x));

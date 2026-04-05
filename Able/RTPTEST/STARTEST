@@ -1,1 +1,2 @@
-dcl x fixed;x = 1;
+dcl x fixed;
+x = 1;

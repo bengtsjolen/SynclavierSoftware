@@ -1,1 +1,5 @@
-/* Catalog routines (no swapping) */library ':-xpl:libs:catrtns';insert ':-xpl:syslits'; /* get system literals */insert ':-xpl:catrout';
+/* Catalog routines (no swapping) */
+
+library ':-xpl:libs:catrtns';
+insert ':-xpl:syslits'; /* get system literals */
+insert ':-xpl:catrout';
