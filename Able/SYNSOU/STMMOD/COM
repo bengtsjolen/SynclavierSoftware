@@ -2,10 +2,10 @@
 #
 #  06/03/88 - MWH - Author
 #
-source synsou/stmmod/comdr		#	Module STDRMOD;	 Sample To Memory Drawing Routines
-source synsou/stmmod/comdt		#	Module STDTMOD;	 Direct-to-Disk <--> Poly transfer routines
-source synsou/stmmod/comed		#	Module STEDMOD;	 Sample-To-Memory Sound Editor Command Routines
-source synsou/stmmod/commain	#	Module STMMOD;	 STM.SCREEN driver
-source synsou/stmmod/comin		#	Module STINMOD;	 Sample To Memory User-Input Handler
-source synsou/stmmod/comrec		#	Module STRECMOD; SAMPLE.INTO.MEMORY
-source synsou/stmmod/comutl		#	Module STUTLMOD; Sample-To-Memory Sound Editor Utility Routines
+source SYNSOU/STMMOD/COMDR		#	Module STDRMOD;	 Sample To Memory Drawing Routines
+source SYNSOU/STMMOD/COMDT		#	Module STDTMOD;	 Direct-to-Disk <--> Poly transfer routines
+source SYNSOU/STMMOD/COMED		#	Module STEDMOD;	 Sample-To-Memory Sound Editor Command Routines
+source SYNSOU/STMMOD/COMMAIN	#	Module STMMOD;	 STM.SCREEN driver
+source SYNSOU/STMMOD/COMIN		#	Module STINMOD;	 Sample To Memory User-Input Handler
+source SYNSOU/STMMOD/COMREC		#	Module STRECMOD; SAMPLE.INTO.MEMORY
+source SYNSOU/STMMOD/COMUTL		#	Module STUTLMOD; Sample-To-Memory Sound Editor Utility Routines

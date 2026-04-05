@@ -4,19 +4,19 @@ if [ ! -e "${XPLFolder}/LOD/LODLIBS" ]; then
 	mkdir "${XPLFolder}/LOD/LODLIBS"
 fi
 
-source lod/lodcoms/commisc
-source lod/lodcoms/comdbug
+source LOD/LODCOMS/COMMISC
+source LOD/LODCOMS/COMDBUG
 
-source lod/lodcoms/compoly
-source lod/lodcoms/commidi
-source lod/lodcoms/comcue
-source lod/lodcoms/comddt
+source LOD/LODCOMS/COMPOLY
+source LOD/LODCOMS/COMMIDI
+source LOD/LODCOMS/COMCUE
+source LOD/LODCOMS/COMDDT
 
-source lod/lodcoms/cominit
+source LOD/LODCOMS/COMINIT
 
-source lod/lodcoms/comdsp
-source lod/lodcoms/comstack
+source LOD/LODCOMS/COMDSP
+source LOD/LODCOMS/COMSTACK
 
-source lod/lodcoms/comtalk
-source lod/lodcoms/commain
-source lod/lodcoms/comlod
+source LOD/LODCOMS/COMTALK
+source LOD/LODCOMS/COMMAIN
+source LOD/LODCOMS/COMLOD

@@ -116,7 +116,7 @@ if [ $? -ne 0 ]; then
 fi
 
 #Put WINBOOT in place
-cp -f "${XPLFolder}W0/*SYSTEM/WINBOOT.sprg" "${DestFolder3}WINBOOT.sprg"
+cp -f "${XPLFolder}W0/*SYSTEM/winboot.sprg" "${DestFolder3}WINBOOT.sprg"
 
 #Export Monitor, .SYSTEM
 tool -e "${XPLFolder}W0/MONITOR.sprg"                       "W0:MONITOR"
