@@ -12,9 +12,15 @@
 #include    "XPL.h"
 #include    "XPLRuntime.h"
 #include    "catrtns.h"
+#if !defined(__linux__)
 #include    "SynclavierFileReference.h"
+#endif
 
 #include	<stdio.h>
+
+#if defined(__linux__)
+#include "PosixMacTypes.h"
+#endif
 
 #define		PRINT_ACTIVITY		g_scsi_print_basic_opt
 #define		PRINT_ALL_ACTIVITY	g_scsi_print_all_opt
@@ -45,7 +51,11 @@ scsi_segment* scsi_segment_for_range(scsi_segmentizer& izer, uint32 blockStart, 
         
         if (seg.fSegURLRef == NULL)
             return NULL;
-        
+
+#if defined(__linux__)
+        (void)izer;
+        continue;
+#else
         if (!seg.fSegFileRef) {
             // Note - this transfers ownership of the CFURLRef to the
             // file reference.
@@ -78,6 +88,7 @@ scsi_segment* scsi_segment_for_range(scsi_segmentizer& izer, uint32 blockStart, 
         }
         
         return &seg;
+#endif
     }
     
     return NULL;

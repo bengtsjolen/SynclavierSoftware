@@ -11,6 +11,9 @@
 
 #include "XPL.h"
 #include <stdint.h>
+#if defined(__linux__)
+#include <string>
+#endif
 //
 // SyncFSSpec Utility FUnctions
 //
@@ -93,6 +96,9 @@ public:
     short       CreateFSRef  (FSRef*      aFSRef );             // Compatibility - get FSRef; no ownership invovled
     short       CreateFSSpec (SyncFSSpec* aFSSpec);             // Compatibility - get FSSpec; needs to be released
 #endif
+#if defined(__linux__)
+    short       CreateFSSpec (SyncFSSpec* aFSSpec);
+#endif
   
     // Funtions
     bool        Path    (char* buf, int maxLen);                // Returns Posix path (file system encoding)
@@ -111,6 +117,10 @@ public:
 #ifdef __macos__  
     short       Create     (OSType type, OSType creator, UInt16 finderFlags = 0, long long fileLength = 0);
     short       SetFinfo   (OSType type, OSType creator, UInt16 finderFlags = 0);
+#endif
+#if defined(__linux__)
+    short       Create     (UInt32 type, UInt32 creator, unsigned short finderFlags = 0, long long fileLength = 0);
+    CSynclavierFileReference* CreateChildRef(const char* utf8Name, bool isDir = false) const;
 #endif
    
     void        Retain ();
@@ -150,6 +160,9 @@ private:
     CFStringRef nameRef;                                    // Name if retrieved
     CFStringRef handleRef;                                  // Handle if retrieved
     CFURLRef    parentRef;                                  // For parent if created
+#endif
+#if defined(__linux__)
+    std::string posixPath;
 #endif
     
     // Mutable attributes
