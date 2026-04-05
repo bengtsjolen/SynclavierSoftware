@@ -16,6 +16,10 @@
 #include <strings.h>
 
 #include "XPL.h"
+#if defined(__linux__) && defined(XPL_POSIX_DISK_IO)
+/* Before XPLRuntime.h so XPLCompilerPosixShim.h is skipped (see SynclavierFileReference.h guard). */
+#include "SynclavierFileReference.h"
+#endif
 #include "XPLRuntime.h"
 #include "PosixCaseFoldPath.h"
 #include "PosixMacTypes.h"
@@ -1201,7 +1205,414 @@ void	run_host_environment_250()
 }
 
 /*
- * AbleDiskTool links its own disk/SCSI layer (issue_read_extended, CloseupSCSIMap, etc.).
- * The xpl compiler does not call readdata/writedata; keep this TU free of those symbols
- * so we do not pull in scsi_image.cc or SynclavierFileReference on Linux.
+ * AbleDiskTool compiles this file with XPL_POSIX_DISK_IO to supply readdata/writedata,
+ * configure_able_hard_drives, XPLRunTime_CloseupSCSIMap, etc. (same logic as XPLRunTimeOSX.cpp).
+ * The xpl compiler omits that macro so those symbols stay out of the compiler binary.
  */
+
+#if defined(XPL_POSIX_DISK_IO)
+
+#include "Utility.h"
+#include "catrtns.h"
+#include <stdint.h>
+
+/* Layout must match start of SyncAudioUtilities.h SynclavierAudioStash (we only touch stashRetains). */
+struct SynclavierAudioStash {
+	int stashType;
+	volatile int32_t stashRetains;
+	long long stashLength;
+	char *stashPtr;
+};
+
+/*------------------------------------------------------------------------------*/
+/* Access ABLE hard drive (from XPLRunTimeOSX.cpp)                              */
+/*------------------------------------------------------------------------------*/
+
+void configure_able_hard_drives(int w0_scsi_id, int w0_cyls, int w0_secs,
+				int w1_scsi_id, int w1_cyls, int w1_secs)
+{
+	int    i       = c_contab + c_strdev;
+	long   w0_size = w0_cyls * w0_secs;
+	long   w1_size = w1_cyls * w1_secs;
+	(void)w0_size;
+
+	if (!g_able_context || able_core(i) != (-1)) {
+		printf("XPL Run Time: Error configuring W0\n");
+		exit(-1);
+	}
+
+	if (w0_cyls || w0_secs) {
+		set_able_core(i + s_devtyp, 0x0101);
+		set_able_core(i + s_seccyl, (fixed)w0_secs);
+		set_able_core(i + s_totcyl, (fixed)w0_cyls);
+		set_able_core(i + s_devadr, (fixed)w0_scsi_id);
+		i += 4;
+	}
+
+	if (w1_cyls || w1_secs) {
+		set_able_core(i + s_devtyp, 0x0111);
+		set_able_core(i + s_seccyl, (fixed)w1_secs);
+		set_able_core(i + s_totcyl, (fixed)w1_cyls);
+		set_able_core(i + s_devadr, (fixed)w1_scsi_id);
+		i += 4;
+		(void)i;
+	}
+
+	set_able_core(loc_scat, 0);
+	set_able_core(loc_scat + 1, ABLE_W0_READDATA_CODE << 8);
+	set_able_core(loc_sctl, 1024);
+	set_able_core(loc_smax, w1_size & 0xFFFF);
+	set_able_core(loc_smax + 1, w1_size >> 16);
+	set_able_core(loc_pcat, 0);
+	set_able_core(loc_pcat + 1, 0);
+	set_able_core(loc_pctl, 0);
+	set_able_core(loc_pmax, 0);
+	set_able_core(loc_pcnm, 0);
+	set_able_core(loc_ucat, 0);
+	set_able_core(loc_ucat + 1, ABLE_W0_READDATA_CODE << 8);
+	set_able_core(loc_uctl, 1024);
+	set_able_core(loc_umax, w1_size & 0xFFFF);
+	set_able_core(loc_umax + 1, w1_size >> 16);
+	set_able_core(loc_ccnm, 0);
+	set_able_core(loc_ccnm + 1, 0);
+	set_able_core(loc_ccnm + 2, 0);
+	set_able_core(loc_ccnm + 3, 0);
+	set_able_core(loc_ccnm + 4, 0);
+
+	to_able_string("W0:", &(ABLE_CONTEXT._able_memory_[(uint32)(ufixed)loc_ccnm]));
+}
+
+xpl_file_ref_num find_hfs_device(ufixed device)
+{
+	if ((device >= ABLE_HFS_READDATA_CODE) && (device < 256) && (assigned_hfs_rnum[device]))
+		return assigned_hfs_rnum[device];
+	return 0;
+}
+
+scsi_device *find_hfs_scsi_device(ufixed device)
+{
+	if ((device >= ABLE_HFS_READDATA_CODE) && (device < 256) && (assigned_device[device]))
+		return assigned_device[device];
+	return NULL;
+}
+
+xpl_file_ref find_hfs_scsi_spec(ufixed device)
+{
+	if ((device >= ABLE_HFS_READDATA_CODE) && (device < 256) && (assigned_spec[device]))
+		return (xpl_file_ref)assigned_spec[device];
+	return NULL;
+}
+
+ufixed find_device(fixed device)
+{
+	ufixed i       = c_contab + c_strdev;
+	ufixed counter = 0;
+	ufixed type;
+
+	if (device == 0)
+		return i;
+
+	if (device == 1)
+		type = able_core(c_contab + c_curdev);
+	else {
+		if (device == 2 || device == 3)
+			type = 0;
+		else if (device == 4 || device == 5)
+			type = 2;
+		else if (device == 6 || device == 7)
+			type = 1;
+		else if (device == 10 || device == 11)
+			type = 4;
+		else
+			return 0;
+		if (device & 1)
+			type += 16;
+	}
+
+	while (1) {
+		if (i > c_contab + c_strend)
+			return 0;
+		if ((able_core(i) & 0xFF) == type)
+			return i;
+		i += 4;
+		counter++;
+		if (counter >= 100)
+			return 0;
+	}
+}
+
+fixed set_curdev(fixed device)
+{
+	ufixed where = find_device(device);
+	if (where == 0)
+		return false;
+	set_able_core(c_contab + c_curdev, able_core(where) & 0xFF);
+	return true;
+}
+
+static void issue_writedata(fixed ms_sector, fixed ls_sector, fixed *_bufptr, uint32 length)
+{
+	ufixed device = ((uint16)ms_sector) >> 8;
+	ufixed usec   = ms_sector & 0xFF;
+	ufixed ptr    = find_device(device);
+	uint32 sec    = (((uint32)(uint16)usec) << 16) | ((uint32)(uint16)ls_sector);
+	ufixed targ;
+	scsi_device *the_device;
+
+	if (!ptr) {
+		xpl_file_ref_num ref_num;
+		if ((ref_num = find_hfs_device(device)) != 0) {
+			xpl_result status = noErr;
+			unsigned int num_bytes_requested = length << 1, num_bytes_copied = 0;
+			status = XPLRunTime_FSWriteFork(ref_num, fsFromStart, ((long long)sec) << (8 + 1),
+							num_bytes_requested, (void *)_bufptr, &num_bytes_copied);
+			if ((status) || (num_bytes_copied != num_bytes_requested)) {
+				print("XPL Run Time: Writedata error (0)\n");
+#if ALLOW_THROW
+				if (g_throw_on_disk_error)
+					throw (e_diskerror);
+#endif
+				exit(-1);
+			}
+			return;
+		}
+		print("XPL Run Time: Writedata error (1)\n");
+		exit(-1);
+	}
+
+	targ = able_core(ptr + s_devadr);
+	if (targ >= MAX_NUM_DEVICES) {
+		print("XPL Run Time: Writedata error (2)\n");
+		exit(-1);
+	}
+	the_device = g_indexed_device[targ];
+	if (!the_device) {
+		print("XPL Run Time: Writedata error (3)\n");
+#if ALLOW_THROW
+		if (g_throw_on_disk_error)
+			throw (e_diskerror);
+#endif
+		exit(-1);
+	}
+	if (issue_write_extended(the_device, (byte *)_bufptr, sec, (length + 255) >> 8)) {
+		print("XPL Run Time: Writedata error (4)\n");
+#if ALLOW_THROW
+		if (g_throw_on_disk_error)
+			throw (e_diskerror);
+#endif
+		exit(-1);
+	}
+}
+
+void writedata(fixed ms_sector, fixed ls_sector, fixed *_bufptr, fixed dir_size)
+{
+	issue_writedata(ms_sector, ls_sector, _bufptr, (uint32)(uint16)dir_size);
+}
+
+scsi_device *access_scsi_device(fixed readdata_code)
+{
+	ufixed ptr = find_device(readdata_code);
+	ufixed targ;
+	scsi_device *the_device;
+
+	if (!ptr) {
+		the_device = find_hfs_scsi_device(readdata_code);
+		if (the_device)
+			return the_device;
+	}
+	if (!ptr)
+		return NULL;
+	targ = able_core(ptr + s_devadr);
+	if (targ >= MAX_NUM_DEVICES)
+		return NULL;
+	the_device = g_indexed_device[targ];
+	if (!the_device)
+		return NULL;
+	return the_device;
+}
+
+scsi_settings *access_scsi_setting(fixed readdata_code)
+{
+	ufixed ptr = find_device(readdata_code);
+	ufixed targ;
+	scsi_settings *the_setting;
+	if (!ptr)
+		return NULL;
+	targ = able_core(ptr + s_devadr);
+	if (targ >= MAX_NUM_DEVICES)
+		return NULL;
+	the_setting = g_indexed_setting[targ];
+	if (!the_setting)
+		return NULL;
+	return the_setting;
+}
+
+void update_scsi_device_size(fixed readdata_code)
+{
+	ufixed ptr = find_device(readdata_code);
+	ufixed targ;
+	scsi_device *the_device;
+	if (!ptr)
+		return;
+	targ = able_core(ptr + s_devadr);
+	if (targ >= MAX_NUM_DEVICES)
+		return;
+	the_device = g_indexed_device[targ];
+	if (!the_device)
+		return;
+	set_able_core(ptr + s_seccyl, (fixed)the_device->fTotSec);
+	set_able_core(ptr + s_totcyl, (fixed)the_device->fTotCyl);
+	if ((able_core(loc_magic) == 12345)
+	    && (able_core(loc_ctab + (ptr - c_contab) - c_offset) == able_core(ptr))) {
+		set_able_core(loc_ctab + (ptr - c_contab) - c_offset + s_seccyl, (fixed)the_device->fTotSec);
+		set_able_core(loc_ctab + (ptr - c_contab) - c_offset + s_totcyl, (fixed)the_device->fTotCyl);
+	}
+}
+
+static void issue_readdata(fixed ms_sector, fixed ls_sector, fixed *_bufptr, uint32 length)
+{
+	ufixed device = ((uint16)ms_sector) >> 8;
+	ufixed usec   = ms_sector & 0xFF;
+	ufixed ptr    = find_device(device);
+	uint32 sec    = (((uint32)(uint16)usec) << 16) | ((uint32)(uint16)ls_sector);
+	ufixed targ;
+	scsi_device *the_device;
+	fixed buf[256];
+
+	if (!ptr) {
+		xpl_file_ref_num ref_num;
+		if ((ref_num = find_hfs_device(device)) != 0) {
+			xpl_result status = noErr;
+			unsigned int num_bytes_requested = length << 1, num_bytes_copied = 0;
+			status = XPLRunTime_FSReadFork(ref_num, fsFromStart, ((long long)sec) << (8 + 1),
+						       num_bytes_requested, (void *)_bufptr, &num_bytes_copied);
+			if ((status) || (num_bytes_copied != num_bytes_requested)) {
+				print("XPL Run Time: Readdata error (0)\n");
+#if ALLOW_THROW
+				if (g_throw_on_disk_error)
+					throw (e_diskerror);
+#endif
+				exit(-1);
+			}
+			return;
+		}
+		print("XPL Run Time: Readdata error (1)\n");
+		exit(-1);
+	}
+
+	targ = able_core(ptr + s_devadr);
+	if (targ >= MAX_NUM_DEVICES) {
+		print("XPL Run Time: Readdata error (2)\n");
+		exit(-1);
+	}
+	the_device = g_indexed_device[targ];
+	if (!the_device) {
+		print("XPL Run Time: Readdata error (3)\n");
+#if ALLOW_THROW
+		if (g_throw_on_disk_error)
+			throw (e_diskerror);
+#endif
+		exit(-1);
+	}
+	if (issue_read_extended(the_device, (byte *)_bufptr, sec, length >> 8)) {
+		print("XPL Run Time: Readdata error (4)\n");
+#if ALLOW_THROW
+		if (g_throw_on_disk_error)
+			throw (e_diskerror);
+#endif
+		exit(-1);
+	}
+	if (length & 0xFF) {
+		int idx;
+		if (issue_read_extended(the_device, (byte *)buf, sec + (length >> 8), 1)) {
+			print("XPL Run Time: Readdata error (5)\n");
+#if ALLOW_THROW
+			if (g_throw_on_disk_error)
+				throw (e_diskerror);
+#endif
+			exit(-1);
+		}
+		for (idx = 0; idx < (length & 0xFF); idx++)
+			_bufptr[(length & 0xFF) + idx] = buf[idx];
+	}
+}
+
+void readdata(fixed ms_sector, fixed ls_sector, fixed *_bufptr, fixed dir_size)
+{
+	issue_readdata(ms_sector, ls_sector, _bufptr, (uint32)(uint16)dir_size);
+}
+
+void extread(fixed ms_sector, fixed ls_sector, fixed *info)
+{
+	uint32 length = (((uint32)(uint16)info[2]) << 8) + ((uint32)(uint16)info[3]);
+	_write_60(info[0] + shr(info[1], 8));
+	_write_61(info[1]);
+	issue_readdata(ms_sector, ls_sector, &(ABLE_CONTEXT.d60[ABLE_CONTEXT._able_xmem_addr]), length);
+}
+
+void extwrite(fixed ms_sector, fixed ls_sector, fixed *info)
+{
+	uint32 length = (((uint32)(uint16)info[2]) << 8) + ((uint32)(uint16)info[3]);
+	_write_60(info[0] + shr(info[1], 8));
+	_write_61(info[1]);
+	issue_writedata(ms_sector, ls_sector, &(ABLE_CONTEXT.d60[ABLE_CONTEXT._able_xmem_addr]), length);
+}
+
+fixed disk_check(fixed device)
+{
+	if (find_hfs_device(device))
+		return TRUE;
+	if (find_device(device))
+		return TRUE;
+	return FALSE;
+}
+
+void XPLRunTime_CloseupSCSIMap()
+{
+	int i, j;
+
+	for (i = 0; i < NUM_BOARDS_IN_BOARD_LIST; i++) {
+		for (j = 0; j < NUM_TARGETS_IN_TARGET_LIST; j++) {
+			if (XPL_scsi_code_map.board_list[i].target_list[j].entry_avail) {
+				if (XPL_scsi_code_map.board_list[i].target_list[j].device_manager) {
+					scsi_device &dm = *XPL_scsi_code_map.board_list[i].target_list[j].device_manager;
+					if (dm.fFRefNum) {
+#if __LP64__
+						close((int)dm.fFRefNum);
+#else
+						if (XPLRunTime_FileCloser)
+							XPLRunTime_FileCloser(XPL_scsi_code_map.board_list[i].target_list[j].ref_num);
+#endif
+						dm.fFRefNum = 0;
+						XPL_scsi_code_map.board_list[i].target_list[j].ref_num = 0;
+					}
+					SyncFSSpecRelease(&dm.fFSSpec);
+					if (dm.fSegManager) {
+						SyncMutexWaiter waiter(SyncScsiSegmentizerMutex);
+						if (dm.fSegManager) {
+							scsi_segmentizer &izer = *(scsi_segmentizer *)dm.fSegManager;
+							for (int si = 0; si < (int)izer.fNumSegments; si++) {
+								scsi_segment &seg = izer.fSegList[si];
+								if (seg.fSegFileRef) {
+									static_cast<CSynclavierFileReference *>(seg.fSegFileRef)->Release();
+									seg.fSegFileRef = NULL;
+								}
+								seg.fSegURLRef = NULL;
+								if (seg.fSegStash) {
+									if (--seg.fSegStash->stashRetains == 0)
+										free(seg.fSegStash);
+									seg.fSegStash = NULL;
+								}
+							}
+							delete dm.fSegManager;
+						}
+						dm.fSegManager = NULL;
+					}
+				}
+				XPL_scsi_code_map.board_list[i].target_list[j].entry_avail = 0;
+			}
+		}
+	}
+}
+
+#endif /* XPL_POSIX_DISK_IO */

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.18)
 project(AbleDiskTool)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -25,6 +25,7 @@ else()
     ../CF\ Wrapper\ Classes/SynclavierFileReferencePosix.cpp
     ../CF\ Wrapper\ Classes/CSynclavierMutableArray.cpp
     ../CF\ Wrapper\ Classes/SyncStackBuffer.cpp
+    ../XPLProcessors/PosixCaseFoldPath.cpp
     ../XPLProcessors/XPLCompilerRunTimePOSIX.cpp
     ../AbleRunTime/ScsiChip.cpp
     ../AbleRunTime/MacFileSim.cpp
@@ -37,10 +38,15 @@ endif()
 
 add_executable(AbleDiskTool ${ABLEDISKTOOL_SOURCES})
 
+set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../XPLProcessors/XPLCompilerRunTimePOSIX.cpp"
+  TARGET AbleDiskTool
+  PROPERTY COMPILE_DEFINITIONS XPL_POSIX_DISK_IO=1)
+
 target_include_directories(AbleDiskTool
   PUBLIC ../../Includes/
   PUBLIC ../CF\ Wrapper\ Classes/
   PUBLIC ../AbleRunTime/
+  PUBLIC ../XPLProcessors/
   PUBLIC ../../Includes/-XPL/
   PUBLIC ../../Includes/SYNLITS/
   PUBLIC ../../Includes/Able\ Interpreter/
